@@ -1,0 +1,6 @@
+{
+  "name": "SQL 脚本分析智能体",
+  "description": "批量分析 MySQL 与 PostgreSQL SQL 脚本的性能与安全问题，结合内置规则引擎与方言感知 LLM 深度分析，生成可查看与下载的 HTML 分析报告。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
