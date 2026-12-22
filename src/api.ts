@@ -1,6 +1,8 @@
 import type {
   AnalysisReport,
   AnalysisTask,
+  AnalyzeResponse,
+  AnalyzeRuleMeta,
   BuiltinRule,
   DbDialect,
   MinioSource,
@@ -194,4 +196,12 @@ export const api = {
 
   listReports: () => request<AnalysisReport[]>('/api/reports'),
   getReport: (taskId: string) => request<AnalysisReport>(`/api/reports/${taskId}`),
+
+  // Quick Analyze
+  analyzeSql: (sql: string, dialect: DbDialect) =>
+    request<AnalyzeResponse>('/api/analyze', {
+      method: 'POST',
+      body: JSON.stringify({ sql, dialect }),
+    }),
+  getAnalyzeRules: () => request<AnalyzeRuleMeta[]>('/api/analyze/rules'),
 };

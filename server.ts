@@ -36,6 +36,8 @@ import {
   listTasks,
 } from './server/analysis/engine.ts';
 import { getReportByTaskId, listReports } from './server/analysis/reportGenerator.ts';
+import { analyzeSql, getAllRuleMetas, isValidDialect } from './server/analysis/ast/analyzerFactory.ts';
+import { isEffectivelyEmpty } from './server/analysis/ast/astContext.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -354,6 +356,49 @@ app.get(
     );
     res.send(report.htmlContent);
   })
+);
+
+// Quick Analyze — single SQL static analysis
+app.post(
+  '/api/analyze',
+  asyncRoute((req, res) => {
+    const { sql, dialect } = req.body ?? {};
+
+    // Validate dialect
+    if (!isValidDialect(dialect)) {
+      res.status(400).json({ error: 'dialect 参数无效，仅支持 "MySQL" 或 "PostgreSQL"' });
+      return;
+    }
+
+    // Validate SQL: must be a non-empty string
+    if (typeof sql !== 'string' || sql.length === 0) {
+      res.status(400).json({ error: 'sql 参数不能为空' });
+      return;
+    }
+
+    // Check max length (64KB)
+    if (sql.length > 65536) {
+      res.status(400).json({ error: 'SQL 文本超过最大限制 64KB' });
+      return;
+    }
+
+    // Check if effectively empty (only comments/whitespace)
+    if (isEffectivelyEmpty(sql)) {
+      res.status(400).json({ error: 'SQL 不能为空或仅包含注释' });
+      return;
+    }
+
+    const result = analyzeSql(sql, dialect);
+    res.json(result);
+  })
+);
+
+// List all registered analysis rules
+app.get(
+  '/api/analyze/rules',
+  (_req, res) => {
+    res.json(getAllRuleMetas());
+  }
 );
 
 // API error handler

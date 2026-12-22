@@ -8,10 +8,12 @@ import {
   Menu,
   Play,
   X,
+  Zap,
 } from 'lucide-react';
 import { api } from './api';
 import { MinioSourcesView } from './components/MinioSourcesView';
 import { ModelsView } from './components/ModelsView';
+import QuickAnalyzeView from './components/QuickAnalyzeView';
 import { ReportsView } from './components/ReportsView';
 import { ScriptsView } from './components/ScriptsView';
 import { TasksView } from './components/TasksView';
@@ -26,7 +28,7 @@ import type {
   SystemSettings,
 } from './types';
 
-type NavTab = 'tasks' | 'reports' | 'scripts' | 'minio' | 'models';
+type NavTab = 'tasks' | 'reports' | 'scripts' | 'minio' | 'models' | 'quick-analyze';
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof ListChecks }> = [
   { id: 'tasks', label: '分析任务', icon: ListChecks },
@@ -34,6 +36,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof ListChecks }> =
   { id: 'scripts', label: '脚本管理', icon: FileCode2 },
   { id: 'minio', label: 'MinIO 源', icon: Database },
   { id: 'models', label: '模型配置', icon: Cpu },
+  { id: 'quick-analyze', label: '快速分析', icon: Zap },
 ];
 
 export default function App() {
@@ -305,6 +308,8 @@ export default function App() {
               onNotify={notify}
             />
           )}
+
+          {activeTab === 'quick-analyze' && <QuickAnalyzeView />}
         </main>
       </div>
 

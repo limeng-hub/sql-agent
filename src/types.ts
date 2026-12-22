@@ -142,3 +142,43 @@ export interface AnalysisReport {
   htmlContent?: string;
   createdAt: string;
 }
+
+// ---- Quick Analyze types ----
+
+/** 单条分析发现 */
+export interface AnalyzeFinding {
+  id: string;
+  ruleCode: string;
+  title: string;
+  severity: FindingSeverity;
+  category: 'performance' | 'security';
+  snippet?: string;
+  description: string;
+  suggestion: string;
+}
+
+/** 汇总统计 */
+export interface AnalyzeSummary {
+  totalFindings: number;
+  bySeverity: Record<FindingSeverity, number>;
+}
+
+/** 分析响应 */
+export interface AnalyzeResponse {
+  sql: string;
+  dialect: DbDialect;
+  parseError: string | null;
+  summary: AnalyzeSummary;
+  findings: AnalyzeFinding[];
+}
+
+/** 规则元数据 */
+export interface AnalyzeRuleMeta {
+  code: string;
+  title: string;
+  severity: FindingSeverity;
+  category: 'performance' | 'security';
+  dialects: DbDialect[];
+  triggerCondition: string;
+  suggestion: string;
+}
